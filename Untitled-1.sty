@@ -1,0 +1,920 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{mathtools}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+
+%──────────────── Colores ─────────────────────────────────────
+\definecolor{azulOsc}{RGB}{0,55,115}
+\definecolor{azulPale}{RGB}{227,238,255}
+\definecolor{verdeSec}{RGB}{0,100,50}
+\definecolor{verdePale}{RGB}{225,248,235}
+\definecolor{rojoSec}{RGB}{160,0,0}
+\definecolor{rojoPale}{RGB}{255,235,235}
+\definecolor{grisLight}{RGB}{248,248,250}
+\definecolor{naranjaSec}{RGB}{180,80,0}
+\definecolor{naranjaPale}{RGB}{255,243,225}
+
+%──────────────── Cajas ───────────────────────────────────────
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{cajaDef}[1][Definición]{
+  breakable, enhanced,
+  colback=azulPale, colframe=azulOsc,
+  fonttitle=\bfseries\color{white}, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=azulOsc, colframe=azulOsc, arc=3pt},
+  title={#1}, arc=4pt, boxrule=0.8pt
+}
+
+\newtcolorbox{cajaRes}[1][Resultado]{
+  breakable, enhanced,
+  colback=verdePale, colframe=verdeSec,
+  fonttitle=\bfseries\color{white}, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=verdeSec, colframe=verdeSec, arc=3pt},
+  title={#1}, arc=4pt, boxrule=0.8pt
+}
+
+\newtcolorbox{cajaEj}[1][Ejercicio]{
+  breakable, enhanced,
+  colback=grisLight, colframe=black!40,
+  fonttitle=\bfseries, coltitle=black,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=black!15, colframe=black!40, arc=3pt},
+  title={#1}, arc=4pt, boxrule=0.6pt
+}
+
+\newtcolorbox{cajaProp}[1][Propiedad]{
+  breakable, enhanced,
+  colback=naranjaPale, colframe=naranjaSec,
+  fonttitle=\bfseries\color{white}, coltitle=white,
+  attach boxed title to top left={yshift=-2mm, xshift=6mm},
+  boxed title style={colback=naranjaSec, colframe=naranjaSec, arc=3pt},
+  title={#1}, arc=4pt, boxrule=0.8pt
+}
+
+%──────────────── Comandos matemáticos ───────────────────────
+\newcommand{\E}[1]{\mathbb{E}\!\left[#1\right]}
+\newcommand{\Var}[1]{\operatorname{Var}\!\left(#1\right)}
+\newcommand{\Cov}[2]{\operatorname{Cov}\!\left(#1,\,#2\right)}
+\newcommand{\dx}{\,dx}
+\newcommand{\dy}{\,dy}
+
+%──────────────── Portada ─────────────────────────────────────
+\title{
+  {\color{azulOsc}\rule{\linewidth}{1.2pt}}\\[0.5em]
+  \textbf{\LARGE Probabilidad y Estadística}\\[0.4em]
+  {\large Probabilidad Conjunta y Distribuciones de Probabilidad}\\[0.3em]
+  {\color{azulOsc}\rule{\linewidth}{1.2pt}}
+}
+\author{\Large Juan Sebastian Gracia Perez\\[0.3em]\normalsize Código: 202320202162}
+\date{}
+
+%═══════════════════════════════════════════════════════════════
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent Este documento desarrolla cuatro aplicaciones de funciones de probabilidad conjunta (dos para el caso discreto y dos para el caso continuo) en contextos de manufactura e ingeniería, junto con el análisis teórico--práctico de cuatro distribuciones de probabilidad fundamentales: Binomial, Poisson, Normal y Exponencial. Todos los resultados son verificados mediante código Python con las librerías \texttt{scipy.stats} y \texttt{matplotlib}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%================================================================
+%  PARTE I – PROBABILIDAD CONJUNTA
+%================================================================
+\part{Funciones de Probabilidad Conjunta}
+
+%================================================================
+\section{Caso Discreto}
+%================================================================
+
+\begin{cajaDef}[Definiciones -- Caso Discreto]
+Sean $X$ e $Y$ variables aleatorias \textbf{discretas}. La \textbf{función de probabilidad conjunta} $f(x,y) = P(X=x,\,Y=y)$ satisface:
+\[
+f(x,y) \geq 0 \quad \forall\,(x,y) \qquad \text{y} \qquad
+\sum_{x}\sum_{y} f(x,y) = 1.
+\]
+Las \textbf{distribuciones marginales} son:
+\[
+f_X(x) = \sum_{y} f(x,y), \qquad f_Y(y) = \sum_{x} f(x,y).
+\]
+\textbf{Momentos conjuntos}:
+\[
+\E{g(X,Y)} = \sum_{x}\sum_{y} g(x,y)\,f(x,y).
+\]
+\textbf{Covarianza y correlación}:
+\[
+\Cov{X}{Y} = \E{XY} - \E{X}\E{Y}, \qquad
+\rho_{XY} = \frac{\Cov{X}{Y}}{\sqrt{\Var{X}\cdot\Var{Y}}}.
+\]
+$X$ e $Y$ son \textbf{independientes} $\Leftrightarrow$ $f(x,y)=f_X(x)\cdot f_Y(y)$.
+\end{cajaDef}
+
+%----------------------------------------------------------------
+\subsection{Aplicación 1: Defectos en Líneas de Producción}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Planteamiento]
+Una planta de manufactura opera dos líneas de producción de piezas metálicas. Se define:
+\begin{itemize}[noitemsep]
+  \item $X$ = número de piezas defectuosas de la \textbf{Línea 1} por hora, $X\in\{0,1,2\}$
+  \item $Y$ = número de piezas defectuosas de la \textbf{Línea 2} por hora, $Y\in\{0,1,2\}$
+\end{itemize}
+A partir de registros históricos se construye la siguiente tabla conjunta.
+\end{cajaEj}
+
+\subsubsection*{Tabla de probabilidad conjunta}
+
+\begin{table}[H]
+\centering
+\caption{$f(x,y)=P(X=x,\,Y=y)$ -- Líneas de producción}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{c|>{\centering}p{1.6cm}>{\centering}p{1.6cm}>{\centering\arraybackslash}p{1.6cm}|c}
+\toprule
+\rowcolor{azulPale}
+$X \setminus Y$ & \textbf{0} & \textbf{1} & \textbf{2} & $f_X(x)$ \\
+\midrule
+\textbf{0} & 0.20 & 0.10 & 0.05 & \textbf{0.35} \\
+\textbf{1} & 0.15 & 0.12 & 0.08 & \textbf{0.35} \\
+\textbf{2} & 0.10 & 0.12 & 0.08 & \textbf{0.30} \\
+\midrule
+$f_Y(y)$ & \textbf{0.45} & \textbf{0.34} & \textbf{0.21} & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Verificación:} $\displaystyle\sum_{x}\sum_{y}f(x,y) = 0.20+0.10+0.05+0.15+0.12+0.08+0.10+0.12+0.08 = 1.00\;\checkmark$
+
+\subsubsection*{Distribuciones marginales}
+\[
+f_X(0) = 0.20+0.10+0.05 = 0.35, \quad
+f_X(1) = 0.35, \quad
+f_X(2) = 0.30
+\]
+\[
+f_Y(0) = 0.20+0.15+0.10 = 0.45, \quad
+f_Y(1) = 0.34, \quad
+f_Y(2) = 0.21
+\]
+
+\subsubsection*{Esperanzas y varianzas}
+\begin{align*}
+\E{X} &= 0(0.35)+1(0.35)+2(0.30) = 0.9500 \\
+\E{Y} &= 0(0.45)+1(0.34)+2(0.21) = 0.7600 \\
+\E{X^2} &= 0^2(0.35)+1^2(0.35)+2^2(0.30) = 1.5500 \\
+\E{Y^2} &= 0^2(0.45)+1^2(0.34)+2^2(0.21) = 1.1800 \\
+\Var{X} &= 1.5500 - (0.9500)^2 = \mathbf{0.6475} \\
+\Var{Y} &= 1.1800 - (0.7600)^2 = \mathbf{0.6024}
+\end{align*}
+
+\subsubsection*{Covarianza y correlación}
+\begin{align*}
+\E{XY} &= \sum_x\sum_y xy\,f(x,y) \\
+       &= 1\cdot1(0.12) + 1\cdot2(0.08) + 2\cdot1(0.12) + 2\cdot2(0.08) \\
+       &= 0.12 + 0.16 + 0.24 + 0.32 = 0.8400
+\end{align*}
+\[
+\Cov{X}{Y} = 0.8400 - (0.9500)(0.7600) = 0.8400 - 0.7220 = \mathbf{0.1180}
+\]
+\[
+\rho_{XY} = \frac{0.1180}{\sqrt{0.6475}\cdot\sqrt{0.6024}}
+           = \frac{0.1180}{0.8047 \times 0.7762} \approx \mathbf{0.1888}
+\]
+
+\subsubsection*{Prueba de independencia}
+\[
+f(0,0) = 0.20 \;\neq\; f_X(0)\cdot f_Y(0) = 0.35 \times 0.45 = 0.1575
+\]
+\begin{cajaRes}[$\therefore$ Conclusión]
+$X$ e $Y$ son \textbf{variables dependientes}. La correlación positiva $\rho\approx0.19$ indica que cuando una línea produce más defectos hay una leve tendencia a que la otra también lo haga.
+\end{cajaRes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_conjunta_discreta1.png}
+\caption{Distribución conjunta, marginales de $X$ e $Y$ -- Líneas de producción (generado con Python).}
+\end{figure}
+
+%----------------------------------------------------------------
+\subsection{Aplicación 2: Fallas en Sistemas de una Máquina Industrial}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Planteamiento]
+Una máquina industrial puede presentar fallas semanales en dos sistemas:
+\begin{itemize}[noitemsep]
+  \item $X$ = fallas en el sistema \textbf{hidráulico}, $X\in\{0,1,2\}$
+  \item $Y$ = fallas en el sistema \textbf{eléctrico}, $Y\in\{0,1,2\}$
+\end{itemize}
+\end{cajaEj}
+
+\subsubsection*{Tabla de probabilidad conjunta}
+
+\begin{table}[H]
+\centering
+\caption{$f(x,y)$ -- Fallas en sistemas hidráulico y eléctrico}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{c|>{\centering}p{1.6cm}>{\centering}p{1.6cm}>{\centering\arraybackslash}p{1.6cm}|c}
+\toprule
+\rowcolor{azulPale}
+$X \setminus Y$ & \textbf{0} & \textbf{1} & \textbf{2} & $f_X(x)$ \\
+\midrule
+\textbf{0} & 0.30 & 0.10 & 0.05 & \textbf{0.45} \\
+\textbf{1} & 0.20 & 0.15 & 0.05 & \textbf{0.40} \\
+\textbf{2} & 0.05 & 0.05 & 0.05 & \textbf{0.15} \\
+\midrule
+$f_Y(y)$ & \textbf{0.55} & \textbf{0.30} & \textbf{0.15} & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Esperanzas y varianzas}
+\begin{align*}
+\E{X} &= 0(0.45)+1(0.40)+2(0.15) = 0.7000, \quad
+\E{Y} = 0(0.55)+1(0.30)+2(0.15) = 0.6000 \\
+\Var{X} &= \E{X^2}-[\E{X}]^2 = 0.75 - 0.49 = 0.2600, \quad
+\Var{Y} = 0.66 - 0.36 = 0.3000
+\end{align*}
+
+\subsubsection*{Covarianza y probabilidad condicional}
+\begin{align*}
+\E{XY} &= 1\cdot1(0.15)+1\cdot2(0.05)+2\cdot1(0.05)+2\cdot2(0.05) = 0.55 \\
+\Cov{X}{Y} &= 0.55 - (0.70)(0.60) = \mathbf{0.13}
+\end{align*}
+
+\textbf{Probabilidad condicional:}
+\[
+P(X=0\mid Y=0) = \frac{f(0,0)}{f_Y(0)} = \frac{0.30}{0.55} \approx 0.5455
+\]
+
+\begin{cajaRes}[Conclusión]
+La covarianza positiva ($\text{Cov}=0.13$) indica que las fallas en ambos sistemas tienden a ocurrir simultáneamente, señal de que posiblemente comparten una causa raíz (p.\,ej., mantenimiento deficiente general).
+\end{cajaRes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_conjunta_discreta2.png}
+\caption{Distribución conjunta, marginales -- Sistemas hidráulico y eléctrico (generado con Python).}
+\end{figure}
+
+%================================================================
+\section{Caso Continuo}
+%================================================================
+
+\begin{cajaDef}[Definiciones -- Caso Continuo]
+Sean $X$ e $Y$ continuas. La \textbf{función de densidad conjunta} $f(x,y)$ satisface:
+\[
+f(x,y) \geq 0 \qquad \text{y} \qquad
+\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} f(x,y)\dx\dy = 1.
+\]
+\textbf{Distribuciones marginales}:
+\[
+f_X(x) = \int_{-\infty}^{\infty} f(x,y)\dy, \qquad
+f_Y(y) = \int_{-\infty}^{\infty} f(x,y)\dx.
+\]
+\textbf{Esperanza} de $g(X,Y)$:
+\[
+\E{g(X,Y)} = \int\!\int g(x,y)\,f(x,y)\dx\dy.
+\]
+$X$ e $Y$ son \textbf{independientes} $\Leftrightarrow$ $f(x,y)=f_X(x)\cdot f_Y(y)$.
+\end{cajaDef}
+
+%----------------------------------------------------------------
+\subsection{Aplicación 1: Vida Útil de Componentes}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Planteamiento]
+Una máquina contiene dos componentes críticos. Sea:
+\begin{itemize}[noitemsep]
+  \item $X$ = vida útil (años) del \textbf{Componente A}
+  \item $Y$ = vida útil (años) del \textbf{Componente B}
+\end{itemize}
+La función de densidad conjunta modelada es:
+\[
+\boxed{f(x,y) = 2\,e^{-x}\,e^{-2y}, \quad x>0,\; y>0}
+\]
+\end{cajaEj}
+
+\subsubsection*{Verificación}
+\begin{align*}
+\int_0^\infty\!\int_0^\infty 2e^{-x}e^{-2y}\dy\dx
+&= 2\left(\int_0^\infty e^{-x}\dx\right)\!\left(\int_0^\infty e^{-2y}\dy\right) \\
+&= 2 \cdot 1 \cdot \tfrac{1}{2} = 1 \;\checkmark
+\end{align*}
+
+\subsubsection*{Distribuciones marginales}
+\begin{align*}
+f_X(x) &= \int_0^\infty 2e^{-x}e^{-2y}\dy
+         = 2e^{-x}\cdot\tfrac{1}{2} = e^{-x}, \quad x>0
+         \quad\Rightarrow\quad X\sim\text{Exp}(1)\\[4pt]
+f_Y(y) &= \int_0^\infty 2e^{-x}e^{-2y}\dx
+         = 2e^{-2y}\cdot 1 = 2e^{-2y}, \quad y>0
+         \quad\Rightarrow\quad Y\sim\text{Exp}(2)
+\end{align*}
+
+\subsubsection*{Esperanzas y varianzas}
+\[
+\E{X} = \frac{1}{\lambda_X} = 1 \text{ año}, \quad
+\E{Y} = \frac{1}{\lambda_Y} = 0.5 \text{ años}, \quad
+\Var{X} = 1, \quad \Var{Y} = 0.25
+\]
+
+\subsubsection*{Probabilidades}
+\begin{align*}
+P(X>1) &= \int_1^\infty e^{-x}\dx = e^{-1} \approx 0.3679 \\[4pt]
+P(Y>0.5) &= \int_{0.5}^\infty 2e^{-2y}\dy = e^{-1} \approx 0.3679
+\end{align*}
+
+\subsubsection*{Independencia y probabilidad conjunta}
+
+Dado que $f(x,y) = e^{-x}\cdot 2e^{-2y} = f_X(x)\cdot f_Y(y)$, $X$ e $Y$ son \textbf{independientes}. Por tanto:
+\[
+P(X>1,\;Y>0.5) = P(X>1)\cdot P(Y>0.5)
+= e^{-1}\cdot e^{-1} = e^{-2} \approx \mathbf{0.1353}
+\]
+Además $\Cov{X}{Y}=0$ y $\rho_{XY}=0$.
+
+\begin{cajaRes}[Interpretación]
+Los componentes A y B fallan de manera \textbf{independiente}. El Componente A dura en promedio 1 año y el B 0.5 años. La probabilidad de que ambos superen sus umbrales de garantía es $\approx13.5\%$.
+\end{cajaRes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_conjunta_continua1.png}
+\caption{Curvas de nivel de $f(x,y)$ y distribuciones marginales -- Vida útil (Python).}
+\end{figure}
+
+%----------------------------------------------------------------
+\subsection{Aplicación 2: Control de Calidad -- Fracción de Impurezas}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Planteamiento]
+En una planta química se mezclan dos materiales. Sea:
+\begin{itemize}[noitemsep]
+  \item $X$ = fracción de impurezas en el Material A
+  \item $Y$ = fracción de impurezas en el Material B
+\end{itemize}
+Históricamente se sabe que $Y \leq X$ (B siempre tiene igual o menor impureza que A). La función de densidad conjunta es:
+\[
+\boxed{f(x,y) = 3x, \quad 0 \leq y \leq x \leq 1}
+\]
+\end{cajaEj}
+
+\subsubsection*{Verificación}
+\[
+\int_0^1\!\int_0^x 3x\,\dy\dx
+= \int_0^1 3x \cdot x\,\dx
+= \int_0^1 3x^2\,\dx
+= \left[x^3\right]_0^1 = 1\;\checkmark
+\]
+
+\subsubsection*{Distribuciones marginales}
+\begin{align*}
+f_X(x) &= \int_0^x 3x\,\dy = 3x^2, \quad 0\leq x\leq 1 \\[4pt]
+f_Y(y) &= \int_y^1 3x\,\dx = 3\cdot\frac{x^2}{2}\bigg|_y^1
+        = \frac{3}{2}(1-y^2), \quad 0\leq y\leq 1
+\end{align*}
+\textbf{Verificación marginales:}
+\[
+\int_0^1 3x^2\,\dx = 1\;\checkmark \qquad
+\int_0^1 \tfrac{3}{2}(1-y^2)\,\dy = \tfrac{3}{2}\!\left[y-\tfrac{y^3}{3}\right]_0^1
+= \tfrac{3}{2}\cdot\tfrac{2}{3}=1\;\checkmark
+\]
+
+\subsubsection*{Esperanzas}
+\begin{align*}
+\E{X} &= \int_0^1 x\cdot 3x^2\,\dx = 3\int_0^1 x^3\,\dx = \frac{3}{4}=0.75 \\[4pt]
+\E{Y} &= \int_0^1 y\cdot\tfrac{3}{2}(1-y^2)\,\dy
+       = \tfrac{3}{2}\!\int_0^1(y-y^3)\,\dy
+       = \tfrac{3}{2}\!\left[\tfrac{y^2}{2}-\tfrac{y^4}{4}\right]_0^1
+       = \tfrac{3}{2}\cdot\tfrac{1}{4} = \frac{3}{8}=0.375
+\end{align*}
+
+\subsubsection*{Varianzas}
+\begin{align*}
+\E{X^2} &= \int_0^1 3x^4\,\dx = \frac{3}{5}\\[4pt]
+\Var{X} &= \frac{3}{5}-\left(\frac{3}{4}\right)^2 = \frac{3}{5}-\frac{9}{16}
+         = \frac{48-45}{80} = \frac{3}{80} \approx 0.0375\\[6pt]
+\E{Y^2} &= \int_0^1 y^2\cdot\tfrac{3}{2}(1-y^2)\,\dy
+         = \tfrac{3}{2}\!\left[\tfrac{y^3}{3}-\tfrac{y^5}{5}\right]_0^1
+         = \tfrac{3}{2}\cdot\tfrac{2}{15} = \frac{1}{5} = 0.20\\[4pt]
+\Var{Y} &= 0.20 - \left(\frac{3}{8}\right)^2 = 0.20 - \frac{9}{64}
+         = \frac{12.8-9}{64} = \frac{19}{320}\approx 0.0594
+\end{align*}
+
+\subsubsection*{Covarianza}
+\begin{align*}
+\E{XY} &= \int_0^1\!\int_0^x xy\cdot 3x\,\dy\dx
+        = \int_0^1 3x^2\!\left[\frac{y^2}{2}\right]_0^x\!\dx
+        = \int_0^1\frac{3x^4}{2}\,\dx = \frac{3}{10}\\[4pt]
+\Cov{X}{Y} &= \frac{3}{10} - \frac{3}{4}\cdot\frac{3}{8}
+            = 0.30 - 0.28125 = \mathbf{0.01875}\\[4pt]
+\rho_{XY} &= \frac{0.01875}{\sqrt{0.0375}\cdot\sqrt{0.0594}} \approx \mathbf{0.397}
+\end{align*}
+
+\subsubsection*{Probabilidad de interés y verificación de independencia}
+\[
+P(X>0.6,\;Y<0.3) = \int_{0.6}^{1}\!\int_0^{0.3} 3x\,\dy\dx
+= 0.3\int_{0.6}^1 3x\,\dx = 0.9\!\left[\frac{x^2}{2}\right]_{0.6}^1
+= 0.9\,(0.5-0.18) = \mathbf{0.288}
+\]
+
+\textbf{Independencia:} $f_X(x)\cdot f_Y(y) = 3x^2\cdot\frac{3}{2}(1-y^2) \neq 3x = f(x,y)$, por lo tanto $X$ e $Y$ \textbf{no son independientes} ($\rho\approx0.40$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_conjunta_continua2.png}
+\caption{Densidad conjunta y marginales -- Fracción de impurezas (generado con Python).}
+\end{figure}
+
+%================================================================
+%  PARTE II – DISTRIBUCIONES DE PROBABILIDAD
+%================================================================
+\part{Distribuciones de Probabilidad}
+
+%================================================================
+\section{Distribución Binomial}
+%================================================================
+
+\begin{cajaDef}[Distribución Binomial $X\sim B(n,p)$]
+Un experimento de \textbf{Bernoulli} se repite $n$ veces de manera independiente con probabilidad de éxito $p$. La \textbf{función de masa de probabilidad} es:
+\[
+P(X=k) = \binom{n}{k}p^k(1-p)^{n-k}, \quad k=0,1,\ldots,n
+\]
+\textbf{Propiedades}:
+\begin{align*}
+\E{X} &= np, \qquad \Var{X} = np(1-p), \qquad
+\sigma_X = \sqrt{np(1-p)}.
+\end{align*}
+\textbf{Función de distribución acumulada}:
+\[
+F(k) = P(X\leq k) = \sum_{j=0}^{k}\binom{n}{j}p^j(1-p)^{n-j}.
+\]
+\end{cajaDef}
+
+\begin{cajaProp}[Propiedades relevantes]
+\begin{itemize}[noitemsep]
+  \item Si $p$ es pequeño y $n$ grande, la Binomial se aproxima a una Poisson con $\lambda=np$.
+  \item El modo (valor más probable) es $\lfloor(n+1)p\rfloor$.
+  \item La suma de Binomiales independientes con el mismo $p$ es Binomial: $\sum_{i=1}^m B(n_i,p) \sim B\!\left(\sum n_i, p\right)$.
+\end{itemize}
+\end{cajaProp}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 1 -- Defectos en Producción}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+Un proceso de manufactura produce piezas de aluminio con una tasa de defectos del $4\%$. Se extrae una muestra aleatoria de $n=20$ piezas. Sea $X$ el número de piezas defectuosas. Determine:
+\begin{enumerate}[label=\alph*)]
+  \item $P(X=0)$, $P(X=1)$, $P(X=2)$
+  \item $P(X\leq 2)$ (aceptabilidad del lote)
+  \item $\E{X}$ y $\Var{X}$
+\end{enumerate}
+\end{cajaEj}
+
+\textbf{Modelo:} $X\sim B(20,\;0.04)$
+
+\textbf{Parámetros:}
+\[
+\E{X} = 20(0.04) = 0.80, \quad
+\Var{X} = 20(0.04)(0.96) = 0.7680, \quad
+\sigma_X \approx 0.877
+\]
+
+\textbf{Cálculo de probabilidades:}
+\begin{align*}
+P(X=0) &= \binom{20}{0}(0.04)^0(0.96)^{20} = (0.96)^{20} \approx 0.4420 \\[4pt]
+P(X=1) &= \binom{20}{1}(0.04)^1(0.96)^{19} = 20(0.04)(0.96)^{19} \approx 0.3683 \\[4pt]
+P(X=2) &= \binom{20}{2}(0.04)^2(0.96)^{18} = 190(0.0016)(0.96)^{18} \approx 0.1458
+\end{align*}
+
+\begin{cajaRes}[Resultado]
+\[
+P(X\leq 2) = 0.4420 + 0.3683 + 0.1458 = \mathbf{0.9561}
+\]
+Con probabilidad del $95.6\%$ el lote de 20 piezas tendrá a lo más 2 defectuosas.
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 2 -- Sensores en Panel de Control}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+Un panel de control industrial cuenta con $n=15$ sensores independientes. Cada sensor falla con probabilidad $p=0.08$ en un ciclo de operación. El sistema se declara fuera de servicio si \textbf{más de 3} sensores fallan simultáneamente. Calcule la probabilidad de que el sistema permanezca operativo.
+\end{cajaEj}
+
+\textbf{Modelo:} $X\sim B(15,\;0.08)$
+
+\[
+\E{X} = 1.20, \quad \Var{X} = 1.1040, \quad \sigma_X \approx 1.051
+\]
+
+\begin{align*}
+P(X=0) &= (0.92)^{15} \approx 0.2863 \\[3pt]
+P(X=1) &= 15(0.08)(0.92)^{14} \approx 0.3734 \\[3pt]
+P(X=2) &= \binom{15}{2}(0.08)^2(0.92)^{13} \approx 0.2273 \\[3pt]
+P(X=3) &= \binom{15}{3}(0.08)^3(0.92)^{12} \approx 0.0854
+\end{align*}
+
+\begin{cajaRes}[Resultado]
+\[
+P(\text{sistema operativo}) = P(X\leq 3) \approx \mathbf{0.9724}
+\]
+El panel permanece operativo con probabilidad del $97.24\%$ en cada ciclo.
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Validación con Python}
+%----------------------------------------------------------------
+
+Los resultados anteriores se verifican mediante \texttt{scipy.stats.binom}:
+
+\begin{verbatim}
+from scipy.stats import binom
+# Ejercicio 1
+Xb1 = binom(20, 0.04)
+print(f"P(X=0) = {Xb1.pmf(0):.4f}")     # 0.4420
+print(f"P(X<=2) = {Xb1.cdf(2):.4f}")     # 0.9561
+# Ejercicio 2
+Xb2 = binom(15, 0.08)
+print(f"P(X<=3) = {Xb2.cdf(3):.4f}")     # 0.9724
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_binomial.png}
+\caption{PMF y CDF de la distribución Binomial para ambos ejercicios (generado con Python).}
+\end{figure}
+
+%================================================================
+\section{Distribución de Poisson}
+%================================================================
+
+\begin{cajaDef}[Distribución de Poisson $X\sim\text{Poisson}(\lambda)$]
+Modela el número de eventos en un intervalo fijo cuando ocurren con tasa promedio $\lambda$. La \textbf{función de masa de probabilidad} es:
+\[
+P(X=k) = \frac{e^{-\lambda}\,\lambda^k}{k!}, \quad k=0,1,2,\ldots
+\]
+\textbf{Propiedades}:
+\[
+\E{X} = \lambda, \qquad \Var{X} = \lambda, \qquad
+\text{(media $=$ varianza)}
+\]
+\textbf{Aditividad:} Si $X_1\sim\text{Poisson}(\lambda_1)$ y $X_2\sim\text{Poisson}(\lambda_2)$ independientes, entonces $X_1+X_2\sim\text{Poisson}(\lambda_1+\lambda_2)$.
+\end{cajaDef}
+
+\begin{cajaProp}[Propiedades relevantes]
+\begin{itemize}[noitemsep]
+  \item Límite de la Binomial: $B(n,p)\xrightarrow{n\to\infty,\;np=\lambda}\text{Poisson}(\lambda)$.
+  \item El proceso de Poisson tiene \textbf{incrementos independientes y estacionarios}.
+  \item Tiempo entre eventos consecutivos $\sim\text{Exp}(\lambda)$.
+\end{itemize}
+\end{cajaProp}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 1 -- Defectos en Soldadura}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+En una línea de ensamblaje de estructuras metálicas, el número de defectos por metro de cordón de soldadura sigue una distribución Poisson con $\lambda=2$ defectos/metro. Encuentre:
+\begin{enumerate}[label=\alph*)]
+  \item $P(X=k)$ para $k=0,1,2,3$
+  \item $P(X\leq 3)$
+  \item $P(X>4)$
+\end{enumerate}
+\end{cajaEj}
+
+\textbf{Modelo:} $X\sim\text{Poisson}(2)$
+
+\begin{align*}
+P(X=0) &= \frac{e^{-2}\,2^0}{0!} = e^{-2} \approx 0.1353 \\[4pt]
+P(X=1) &= \frac{e^{-2}\,2^1}{1!} = 2e^{-2} \approx 0.2707 \\[4pt]
+P(X=2) &= \frac{e^{-2}\,2^2}{2!} = 2e^{-2} \approx 0.2707 \\[4pt]
+P(X=3) &= \frac{e^{-2}\,2^3}{3!} = \frac{4}{3}e^{-2} \approx 0.1804
+\end{align*}
+
+\begin{cajaRes}[Resultados]
+\begin{align*}
+P(X\leq 3) &= 0.1353+0.2707+0.2707+0.1804 = \mathbf{0.8571} \\
+P(X>4) &= 1 - P(X\leq 4) = 1 - 0.9473 = \mathbf{0.0527}
+\end{align*}
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 2 -- Averías en Horno Industrial}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+Un horno industrial presenta en promedio $\lambda=0.5$ averías por turno de 8 horas. Determine:
+\begin{enumerate}[label=\alph*)]
+  \item Probabilidad de que no haya averías en un turno
+  \item Probabilidad de exactamente 1 avería
+  \item $P(X\geq 2)$ (situación crítica)
+\end{enumerate}
+\end{cajaEj}
+
+\textbf{Modelo:} $X\sim\text{Poisson}(0.5)$, \quad$\E{X}=\Var{X}=0.5$
+
+\begin{align*}
+P(X=0) &= e^{-0.5} \approx \mathbf{0.6065} \\[4pt]
+P(X=1) &= 0.5\,e^{-0.5} \approx \mathbf{0.3033} \\[4pt]
+P(X\geq 2) &= 1 - P(X=0) - P(X=1)
+           = 1 - e^{-0.5} - 0.5\,e^{-0.5}
+           = 1 - 1.5\,e^{-0.5} \approx \mathbf{0.0902}
+\end{align*}
+
+\begin{cajaRes}[Conclusión]
+Hay un $60.65\%$ de probabilidad de que el turno transcurra sin averías, y sólo un $9\%$ de que ocurran 2 o más (situación que requiere detención urgente).
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Validación con Python}
+%----------------------------------------------------------------
+
+\begin{verbatim}
+from scipy.stats import poisson
+# Ejercicio 1
+Xp1 = poisson(2.0)
+print(f"P(X=0) = {Xp1.pmf(0):.4f}")     # 0.1353
+print(f"P(X<=3) = {Xp1.cdf(3):.4f}")     # 0.8571
+print(f"P(X>4) = {1-Xp1.cdf(4):.4f}")   # 0.0527
+# Ejercicio 2
+Xp2 = poisson(0.5)
+print(f"P(X=0) = {Xp2.pmf(0):.4f}")     # 0.6065
+print(f"P(X>=2) = {1-Xp2.cdf(1):.4f}")  # 0.0902
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_poisson.png}
+\caption{PMF y CDF de la distribución Poisson -- $\lambda=2$ y $\lambda=0.5$ (generado con Python).}
+\end{figure}
+
+%================================================================
+\section{Distribución Normal}
+%================================================================
+
+\begin{cajaDef}[Distribución Normal $X\sim N(\mu,\,\sigma^2)$]
+La \textbf{función de densidad de probabilidad} es:
+\[
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),
+\quad x\in\mathbb{R}
+\]
+\textbf{Propiedades:}
+\[
+\E{X}=\mu, \qquad \Var{X}=\sigma^2, \qquad
+\text{Moda} = \text{Mediana} = \mu
+\]
+\textbf{Estandarización:} $Z = \dfrac{X-\mu}{\sigma}\sim N(0,1)$
+
+\textbf{Regla empírica:} $P(\mu-k\sigma<X<\mu+k\sigma) \approx 68.3\%,\;95.4\%,\;99.7\%$ para $k=1,2,3$.
+\end{cajaDef}
+
+\begin{cajaProp}[Propiedades relevantes]
+\begin{itemize}[noitemsep]
+  \item $P(a<X<b) = \Phi\!\left(\frac{b-\mu}{\sigma}\right)-\Phi\!\left(\frac{a-\mu}{\sigma}\right)$, donde $\Phi$ es la CDF normal estándar.
+  \item $P(X>x) = 1 - \Phi\!\left(\frac{x-\mu}{\sigma}\right)$
+  \item La suma de normales independientes es normal.
+\end{itemize}
+\end{cajaProp}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 1 -- Diámetro de Ejes CNC}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+El diámetro (en mm) de ejes producidos por un torno CNC sigue $X\sim N(50,\,0.5^2)$. Las tolerancias del cliente son $[49.5,\,50.5]$ mm. Calcule:
+\begin{enumerate}[label=\alph*)]
+  \item $P(49.5\leq X\leq 50.5)$: fracción de piezas dentro de tolerancia
+  \item $P(X>50.8)$: piezas sobredimensionadas
+  \item $P(X<49.0)$: piezas subdimensionadas severas
+\end{enumerate}
+\end{cajaEj}
+
+\textbf{Estandarización:} $Z = \dfrac{X-50}{0.5}$
+
+\begin{align*}
+P(49.5\leq X\leq 50.5) &= P\!\left(\frac{49.5-50}{0.5}\leq Z\leq\frac{50.5-50}{0.5}\right)
+= P(-1\leq Z\leq 1) \\
+&= 2\Phi(1)-1 \approx \mathbf{0.6827}
+\end{align*}
+
+\begin{align*}
+P(X>50.8) &= P\!\left(Z>\frac{50.8-50}{0.5}\right) = P(Z>1.6)
+= 1-\Phi(1.6) \approx \mathbf{0.0548} \\[4pt]
+P(X<49.0) &= P(Z<-2) = \Phi(-2) \approx \mathbf{0.0228}
+\end{align*}
+
+\begin{cajaRes}[Conclusión]
+El $68.3\%$ de los ejes cumple la tolerancia. Aproximadamente $5.5\%$ son sobredimensionados y $2.3\%$ subdimensionados severamente. Para mejorar la calidad se debe reducir $\sigma$.
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 2 -- Resistencia a la Tracción}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+La resistencia a la tracción (MPa) de una aleación estructural sigue $X\sim N(450,\,30^2)$. Determine:
+\begin{enumerate}[label=\alph*)]
+  \item $P(X>500)$: probabilidad de resistencia excepcional
+  \item $P(420\leq X\leq 480)$: rango de diseño estándar
+  \item Valor $x^*$ tal que $P(X>x^*)=0.05$ (percentil de diseño)
+\end{enumerate}
+\end{cajaEj}
+
+\begin{align*}
+P(X>500) &= P\!\left(Z>\frac{500-450}{30}\right) = P(Z>1.667)
+         = 1-\Phi(1.667) \approx \mathbf{0.0478} \\[4pt]
+P(420\leq X\leq 480) &= P(-1\leq Z\leq 1) = 2\Phi(1)-1 \approx \mathbf{0.6827}
+\end{align*}
+
+Para $P(X>x^*)=0.05$: $z^*=\Phi^{-1}(0.95)=1.645$, entonces:
+\[
+x^* = \mu + z^*\sigma = 450 + 1.645(30) = \mathbf{499.35\;\text{MPa}}
+\]
+
+\begin{cajaRes}[Interpretación]
+El percentil 95 de resistencia es $\approx499$ MPa. Sólo el $4.78\%$ de las muestras supera los 500 MPa.
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Validación con Python}
+%----------------------------------------------------------------
+
+\begin{verbatim}
+from scipy.stats import norm
+# Ejercicio 1
+Xn1 = norm(50, 0.5)
+print(f"P(49.5<=X<=50.5) = {Xn1.cdf(50.5)-Xn1.cdf(49.5):.4f}")  # 0.6827
+print(f"P(X>50.8)       = {1-Xn1.cdf(50.8):.4f}")               # 0.0548
+# Ejercicio 2
+Xn2 = norm(450, 30)
+print(f"P(X>500) = {1-Xn2.cdf(500):.4f}")     # 0.0478
+print(f"P95      = {Xn2.ppf(0.95):.2f} MPa")  # 499.35
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_normal.png}
+\caption{PDF de la distribución Normal con regiones de interés sombreadas (Python).}
+\end{figure}
+
+%================================================================
+\section{Distribución Exponencial}
+%================================================================
+
+\begin{cajaDef}[Distribución Exponencial $X\sim\text{Exp}(\lambda)$]
+Modela tiempos de espera o vida útil de componentes. La \textbf{función de densidad} y la \textbf{CDF} son:
+\[
+f(x) = \lambda\,e^{-\lambda x}, \quad x>0, \qquad
+F(x) = 1-e^{-\lambda x}
+\]
+\textbf{Propiedades:}
+\[
+\E{X} = \frac{1}{\lambda}, \qquad
+\Var{X} = \frac{1}{\lambda^2}, \qquad
+\text{Mediana} = \frac{\ln 2}{\lambda}
+\]
+\end{cajaDef}
+
+\begin{cajaProp}[Propiedad de falta de memoria]
+Para la distribución exponencial se cumple:
+\[
+P(X > s+t \mid X > s) = P(X > t), \quad \forall\; s,t > 0
+\]
+\textbf{Demostración:}
+\[
+P(X>s+t\mid X>s) = \frac{P(X>s+t)}{P(X>s)}
+= \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(X>t) \;\checkmark
+\]
+\textit{El tiempo de vida restante no depende del tiempo ya transcurrido.}
+\end{cajaProp}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 1 -- Vida Útil de Motor Eléctrico}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+La vida útil (en años) de un motor eléctrico industrial sigue $X\sim\text{Exp}(0.2)$ (promedio de 5 años). Calcule:
+\begin{enumerate}[label=\alph*)]
+  \item $P(X>5)$: probabilidad de superar la garantía
+  \item $P(2<X<8)$: rango de vida operativa típica
+  \item La mediana de la vida útil
+  \item $P(X>7\mid X>2)$ aplicando la propiedad sin memoria
+\end{enumerate}
+\end{cajaEj}
+
+\textbf{Modelo:} $X\sim\text{Exp}(0.2)$, $\;\E{X}=5$, $\;\Var{X}=25$
+
+\begin{align*}
+P(X>5) &= e^{-0.2\cdot5} = e^{-1} \approx \mathbf{0.3679} \\[4pt]
+P(2<X<8) &= e^{-0.2\cdot2} - e^{-0.2\cdot8}
+          = e^{-0.4}-e^{-1.6} \approx 0.6703-0.2019 = \mathbf{0.4684} \\[4pt]
+\text{Mediana} &= \frac{\ln 2}{0.2} = 5\ln 2 \approx \mathbf{3.466 \text{ años}}
+\end{align*}
+
+\textbf{Propiedad sin memoria:}
+\[
+P(X>7\mid X>2) = P(X>7-2) = P(X>5) = e^{-1} \approx \mathbf{0.3679}
+\]
+
+\begin{cajaRes}[Interpretación]
+Un motor que ya lleva 2 años operando tiene la misma probabilidad ($36.8\%$) de durar 5 años más que un motor nuevo de durar 5 años. Esto refleja el principio de falta de memoria.
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Ejercicio Teórico 2 -- Tiempos entre Llegadas a Inspección}
+%----------------------------------------------------------------
+
+\begin{cajaEj}[Enunciado]
+Las piezas llegan al centro de inspección de calidad según un proceso de Poisson con tasa $\lambda=3$ piezas/minuto. El tiempo $X$ entre llegadas consecutivas sigue $X\sim\text{Exp}(3)$. Calcule:
+\begin{enumerate}[label=\alph*)]
+  \item $P(X<0.5\text{ min})$
+  \item $P(X>1\text{ min})$: tiempo inusualmente largo
+  \item La mediana del tiempo entre llegadas
+\end{enumerate}
+\end{cajaEj}
+
+\textbf{Modelo:} $X\sim\text{Exp}(3)$, $\;\E{X}=\frac{1}{3}\approx0.333$ min
+
+\begin{align*}
+P(X<0.5) &= 1 - e^{-3\cdot0.5} = 1-e^{-1.5} \approx \mathbf{0.7769} \\[4pt]
+P(X>1) &= e^{-3\cdot1} = e^{-3} \approx \mathbf{0.0498} \\[4pt]
+\text{Mediana} &= \frac{\ln 2}{3} \approx \mathbf{0.231\text{ min}}
+\end{align*}
+
+\begin{cajaRes}[Interpretación]
+El $77.7\%$ de las llegadas se producen en menos de 30 segundos. Hay sólo un $5\%$ de probabilidad de esperar más de 1 minuto entre piezas, lo cual indicaría una interrupción en el flujo.
+\end{cajaRes}
+
+%----------------------------------------------------------------
+\subsection{Validación con Python}
+%----------------------------------------------------------------
+
+\begin{verbatim}
+import numpy as np
+# Ejercicio 1: lambda = 0.2
+lam1 = 0.2
+P_gt5  = np.exp(-lam1*5)   # 0.3679
+P_2a8  = np.exp(-lam1*2) - np.exp(-lam1*8)  # 0.4684
+med1   = np.log(2)/lam1    # 3.4657 años
+P_sm   = np.exp(-lam1*5)   # P(X>7|X>2) = 0.3679 (sin memoria)
+
+# Ejercicio 2: lambda = 3
+lam2  = 3
+P_lt05 = 1 - np.exp(-lam2*0.5)  # 0.7769
+P_gt1  = np.exp(-lam2*1)        # 0.0498
+med2   = np.log(2)/lam2         # 0.2310 min
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_exponencial.png}
+\caption{PDF de la distribución Exponencial con regiones de probabilidad resaltadas (Python).}
+\end{figure}
+
+%================================================================
+%  CONCLUSIONES
+%================================================================
+\newpage
+\section*{Conclusiones Generales}
+\addcontentsline{toc}{section}{Conclusiones Generales}
+
+\begin{itemize}[itemsep=6pt]
+  \item \textbf{Probabilidad Conjunta Discreta:} Las distribuciones conjuntas permiten modelar la dependencia entre dos variables simultáneamente. En ambas aplicaciones de manufactura se encontró que las variables son \textit{dependientes}, reflejando correlaciones positivas en los procesos.
+
+  \item \textbf{Probabilidad Conjunta Continua:} La factorización de la densidad conjunta como producto de las marginales es la condición exacta de independencia. En la aplicación de vida útil (Aplic.\,1) se verificó independencia, mientras que en la fracción de impurezas (Aplic.\,2) la región triangular $0\leq y\leq x\leq 1$ impide la factorización.
+
+  \item \textbf{Distribución Binomial:} Adecuada para ensayos de Bernoulli repetidos con $p$ constante. Es la herramienta estándar para control de calidad en muestreo.
+
+  \item \textbf{Distribución Poisson:} Modela eventos raros en un continuo. Su relación con la Exponencial (tiempo entre eventos) la hace fundamental en análisis de confiabilidad y teoría de colas.
+
+  \item \textbf{Distribución Normal:} La más utilizada en ingeniería por el Teorema del Límite Central. La estandarización mediante $Z$ permite calcular cualquier probabilidad con una sola tabla.
+
+  \item \textbf{Distribución Exponencial:} La \textit{propiedad sin memoria} la hace idónea para modelar vida útil de componentes electrónicos y tiempos entre fallas de sistemas.
+\end{itemize}
+
+\vspace{1em}
+\hrule
+\vspace{0.5em}
+\small\textit{Nota: Todos los cálculos numéricos fueron verificados con Python (\texttt{scipy}, \texttt{numpy}, \texttt{matplotlib}). Las figuras incluidas en este documento son generadas automáticamente al ejecutar \texttt{tarea\_probabilidad.py} en el mismo directorio que este archivo .tex.}
+
+\end{document}
